@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0E8A84" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="منبّه المعلمة" />
+  <title>منبّه المعلمة — تذكير تحضير الطالبات</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icon-180.png" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- الهيدر -->
+    <header class="top-header">
+      <div class="brand">
+        <div class="school-logo-frame">
+          <img
+            src="school-logo.jpg"
+            alt="شعار ابتدائية زينب بنت محمد"
+            class="school-logo-img"
+          />
+        </div>
+        <div class="brand-copy">
+          <span class="school-name-tag">ابتدائية زينب بنت محمد</span>
+          <h1>منبّه المعلمة</h1>
+          <p class="brand-subtitle">تذكير لطيف بموعد تحضير الطالبات على المنصة الدراسية</p>
+          <div class="brand-credits">
+            <span>تنفيذ المعلمة: <strong>ريم العنزي</strong></span>
+            <span class="credits-sep" aria-hidden="true">•</span>
+            <span>مديرة المدرسة: <strong>وضحاء العتيبي</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="status-pills" aria-live="polite">
+        <span id="alarmStateBadge" class="status-pill is-paused">
+          <span class="pill-dot"></span>
+          <span id="alarmStateText">التنبيهات متوقفة</span>
+        </span>
+        <span id="notifPermBadge" class="status-pill is-neutral">
+          <span class="pill-dot"></span>
+          <span id="notifPermText">إذن الإشعارات: غير مفعّل</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- بوابة ذكية لمستخدمات الآيفون ومتصفح الواتساب لضمان عمل التنبيهات 100% -->
+    <section id="mobileGuideBanner" class="mobile-guide-banner hidden" aria-label="إرشاد تثبيت المنبّه على الجوال">
+      <div class="mobile-guide-header">
+        <div class="mobile-guide-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/>
+            <line x1="12" y1="18" x2="12.01" y2="18"/>
+          </svg>
+        </div>
+        <div class="mobile-guide-copy">
+          <span id="mobileGuideBadge" class="guide-kicker">تنبيه مهم لمستخدمات الجوال</span>
+          <h2 id="mobileGuideTitle">لتصلكِ إشعارات الحصص حتى بعد قفل الجوال</h2>
+          <p id="mobileGuideSteps" class="mobile-guide-steps">
+            1. افتحي الرابط في متصفح Safari ثم اضغطي زر المشاركة بالأسفل واختاري «إضافة إلى الشاشة الرئيسية».
+          </p>
+        </div>
+      </div>
+      <div class="mobile-guide-actions">
+        <button type="button" id="guideExportCalendarBtn" class="btn btn-primary btn-sm">
+          إضافة الحصص لتقويم الجوال (يعمل بدون إنترنت)
+        </button>
+        <button type="button" id="dismissGuideBtn" class="btn btn-text btn-sm">
+          إخفاء الإرشاد
+        </button>
+      </div>
+    </section>
+
+    <!-- تنبيه حي عند حلول موعد الحصة -->
+    <section id="activeAlertBanner" class="active-alert-banner hidden" role="alert" aria-live="assertive">
+      <div class="alert-banner-content">
+        <div class="alert-bell-pulse" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            <path d="M2 8c0-2.2.7-4.3 2-6"/>
+            <path d="M22 8a10 10 0 0 0-2-6"/>
+          </svg>
+        </div>
+        <div class="alert-text-group">
+          <span class="alert-tag">موعد التحضير الآن</span>
+          <h2 id="activeAlertMessage">حان وقت تحضير الطالبات للحصة الأولى</h2>
+          <p id="activeAlertSubtext" class="alert-subtext">الساعة الآن 7:00 صباحاً — بالتوفيق في حصتكِ</p>
+        </div>
+      </div>
+      <div class="alert-banner-actions">
+        <a
+          href="https://schools.madrasati.sa/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-primary"
+        >
+          فتح منصة مدرستي للتحضير
+        </a>
+        <button type="button" id="dismissAlertBtn" class="btn btn-dismiss">
+          تم التحضير — إيقاف الصوت
+        </button>
+      </div>
+    </section>
+
+    <!-- لوحة الساعة والعد التنازلي -->
+    <section class="hero-grid" aria-label="الساعة والحصة القادمة">
+      <article class="card clock-card">
+        <div class="card-kicker">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <polyline points="12 6 12 12 16 14"/>
+          </svg>
+          <span>الوقت الحالي</span>
+        </div>
+        <div id="currentTimeDisplay" class="clock-time" dir="ltr">--:--:--</div>
+        <div class="clock-meta">
+          <span id="currentPeriodAmPm" class="ampm-badge">--</span>
+          <span id="currentDateDisplay" class="date-text">--</span>
+        </div>
+      </article>
+
+      <article class="card countdown-card" id="nextPeriodCard">
+        <div class="card-kicker">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 2h4"/>
+            <path d="M12 14l4-4"/>
+            <circle cx="12" cy="14" r="8"/>
+          </svg>
+          <span>الوقت المتبقي للحصة القادمة</span>
+        </div>
+        <div id="nextPeriodTitle" class="next-period-title">جاري الحساب...</div>
+        <div id="countdownDisplay" class="countdown-value">--:--:--</div>
+        <p id="nextPeriodSubtitle" class="next-period-subtitle">--</p>
+      </article>
+    </section>
+
+    <!-- شريط أزرار التحكم السريعة -->
+    <section class="card controls-bar" aria-label="التحكم بالتنبيهات والصوت">
+      <div class="controls-buttons">
+        <button type="button" id="activateBtn" class="btn btn-primary">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <span>تفعيل الإشعارات والصوت</span>
+        </button>
+
+        <button type="button" id="exportCalendarBtn" class="btn btn-aqua" title="حفظ أوقات الحصص في تقويم الآيفون أو الأندرويد ليعمل التنبيه حتى بدون إنترنت">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+            <path d="M12 14v4"/>
+            <path d="M10 16h4"/>
+          </svg>
+          <span>إضافة لتقويم الجوال (بدون نت)</span>
+        </button>
+
+        <button type="button" id="testSoundBtn" class="btn btn-soft">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <span>تجربة صوت التنبيه</span>
+        </button>
+
+        <button type="button" id="installPwaBtn" class="btn btn-outline-primary hidden">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>تثبيت التطبيق على الجوال</span>
+        </button>
+
+        <button type="button" id="stopAlertsBtn" class="btn btn-outline-danger">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            <path d="M18.63 13A17.89 17.89 0 0 1 18 8"/>
+            <path d="M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14"/>
+            <path d="M18 8a6 6 0 0 0-9.33-5"/>
+            <line x1="1" y1="1" x2="23" y2="23"/>
+          </svg>
+          <span>إيقاف التنبيهات</span>
+        </button>
+      </div>
+
+      <p id="controlFeedback" class="control-feedback" aria-live="polite">
+        اضغطي على «تفعيل الإشعارات والصوت» لبدء عمل المنبّه، أو أضيفي الحصص لتقويم الجوال لضمان التنبيه حتى بدون إنترنت.
+      </p>
+    </section>
+
+    <!-- المحتوى الرئيسي: الجدول + أيام العمل + خيارات الجوال الذكية -->
+    <main class="main-layout">
+      <!-- جدول الحصص اليومية -->
+      <section class="card schedule-section" aria-labelledby="scheduleHeading">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <span class="section-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                <line x1="16" y1="2" x2="16" y2="6"/>
+                <line x1="8" y1="2" x2="8" y2="6"/>
+                <line x1="3" y1="10" x2="21" y2="10"/>
+              </svg>
+            </span>
+            <div>
+              <h2 id="scheduleHeading">جدول الحصص اليومية</h2>
+              <p class="section-subtitle">عدّلي وقت كل حصة وحدّدي أيامها الفعلية في جدولكِ حتى لا يرن المنبّه في حصص الفراغ.</p>
+            </div>
+          </div>
+
+          <button type="button" id="resetDefaultsBtn" class="btn btn-text" title="إعادة ضبط أوقات الحصص إلى الأوقات الافتراضية">
+            استعادة الأوقات الافتراضية
+          </button>
+        </div>
+
+        <!-- قوالب الدوام الجاهزة بزر واحد -->
+        <div class="presets-bar" aria-label="قوالب مواعيد الدوام الجاهزة">
+          <span class="presets-label">قوالب الدوام السريعة:</span>
+          <div class="presets-chips">
+            <button type="button" class="preset-chip" data-preset="summer">الدوام الصيفي (7:05)</button>
+            <button type="button" class="preset-chip" data-preset="winter">الدوام الشتوي (7:35)</button>
+            <button type="button" class="preset-chip" data-preset="ramadan">دوام رمضان (9:05)</button>
+          </div>
+        </div>
+
+        <div id="periodsList" class="periods-list" role="list">
+          <!-- يتم توليد الحصص السبعة مع شرائح الأيام عبر JavaScript -->
+        </div>
+      </section>
+
+      <!-- الشريط الجانبي: خيارات الجوال الذكية + أيام العمل + المهمة الخاصة -->
+      <aside class="side-column">
+        <!-- خيارات ذكية للجوال والفصل -->
+        <section class="card smart-options-section" aria-labelledby="smartOptionsHeading">
+          <div class="section-title-wrap">
+            <span class="section-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2v4"/>
+                <path d="M12 18v4"/>
+                <path d="M4.93 4.93l2.83 2.83"/>
+                <path d="M16.24 16.24l2.83 2.83"/>
+                <path d="M2 12h4"/>
+                <path d="M18 12h4"/>
+                <circle cx="12" cy="12" r="4"/>
+              </svg>
+            </span>
+            <div>
+              <h2 id="smartOptionsHeading">خيارات ذكية للجوال</h2>
+              <p class="section-subtitle">حلول عملية لضمان عدم فوات التحضير في الفصل</p>
+            </div>
+          </div>
+
+          <div class="smart-options-list">
+            <!-- التذكير التأكيدي اللطيف -->
+            <div class="smart-option-item">
+              <div class="smart-option-top">
+                <div class="smart-option-copy">
+                  <span class="smart-option-title">تذكير تأكيدي إذا لم يتم التحضير</span>
+                  <span class="smart-option-desc">يرسل تذكيراً لطيفاً ثانياً إذا انشغلتِ أول الحصة ولم تضغطي «تم التحضير».</span>
+                </div>
+                <label class="switch" title="تفعيل التذكير التأكيدي">
+                  <input type="checkbox" id="followUpEnabled" aria-label="تفعيل التذكير التأكيدي" />
+                  <span class="switch-track"></span>
+                </label>
+              </div>
+              <div class="followup-delay-row">
+                <span class="delay-label">وقت التذكير الثاني:</span>
+                <div class="delay-chips" role="group" aria-label="مدة التذكير التأكيدي">
+                  <button type="button" class="delay-chip" data-delay="5">بعد 5 د</button>
+                  <button type="button" class="delay-chip" data-delay="10">بعد 10 د</button>
+                  <button type="button" class="delay-chip" data-delay="15">بعد 15 د</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- إبقاء الشاشة مضاءة على المكتب -->
+            <div class="smart-option-item">
+              <div class="smart-option-top">
+                <div class="smart-option-copy">
+                  <span class="smart-option-title">إبقاء الشاشة مضاءة وقت الحصة</span>
+                  <span class="smart-option-desc" id="wakeLockDesc">مفيد عند وضع الجوال على المكتب ليرن الجرس الكامل دون قفل الشاشة.</span>
+                </div>
+                <label class="switch" title="منع قفل الشاشة تلقائياً أثناء فتح الصفحة">
+                  <input type="checkbox" id="wakeLockToggle" aria-label="إبقاء الشاشة مضاءة" />
+                  <span class="switch-track"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- أيام العمل -->
+        <section class="card days-section" aria-labelledby="daysHeading">
+          <div class="section-title-wrap">
+            <span class="section-icon section-icon-rose" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 2v4"/>
+                <path d="M16 2v4"/>
+                <rect width="18" height="18" x="3" y="4" rx="2"/>
+                <path d="M3 10h18"/>
+                <path d="M9 16l2 2 4-4"/>
+              </svg>
+            </span>
+            <div>
+              <h2 id="daysHeading">أيام العمل العامة</h2>
+              <p class="section-subtitle">من الأحد إلى الخميس فقط</p>
+            </div>
+          </div>
+
+          <div id="daysGrid" class="days-list" role="list">
+            <!-- يتم توليد الأيام عبر JavaScript -->
+          </div>
+
+          <div class="weekend-note">
+            <strong>الجمعة والسبت:</strong> مستبعدتان تلقائياً كإجازة نهاية الأسبوع ولا تصدر فيهما أي تنبيهات.
+          </div>
+        </section>
+
+        <!-- تذكير بمهمة خاصة -->
+        <section class="card custom-task-section" aria-labelledby="customTaskHeading">
+          <div class="section-header custom-task-header">
+            <div class="section-title-wrap">
+              <span class="section-icon section-icon-amber" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 20h9"/>
+                  <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+                </svg>
+              </span>
+              <div>
+                <h2 id="customTaskHeading">تذكير بمهمة خاصة</h2>
+                <p class="section-subtitle">حدّدي اسم المهمة ووقتها بالساعة والدقيقة</p>
+              </div>
+            </div>
+
+            <label class="switch" title="تفعيل أو تعطيل تذكير المهمة الخاصة">
+              <input type="checkbox" id="customTaskEnabled" aria-label="تفعيل تذكير المهمة الخاصة" />
+              <span class="switch-track"></span>
+            </label>
+          </div>
+
+          <div class="custom-task-fields">
+            <div class="field-group">
+              <label for="customTaskTitle" class="field-label">نص المهمة</label>
+              <input
+                type="text"
+                id="customTaskTitle"
+                class="text-input"
+                maxlength="120"
+                placeholder="مثال: رصد الدرجات، اجتماع، إرسال رسالة..."
+              />
+            </div>
+
+            <div class="field-group">
+              <label for="customTaskTime" class="field-label">وقت التذكير (الساعة والدقيقة)</label>
+              <div class="custom-time-row">
+                <input
+                  type="time"
+                  id="customTaskTime"
+                  class="time-input custom-time-input"
+                />
+                <span id="customTaskReadableTime" class="custom-readable-time">--</span>
+              </div>
+              <div class="quick-offset-row" aria-label="اختيار سريع بعد عدة دقائق">
+                <button type="button" class="quick-chip" data-offset-min="5">بعد 5 د</button>
+                <button type="button" class="quick-chip" data-offset-min="10">بعد 10 د</button>
+                <button type="button" class="quick-chip" data-offset-min="15">بعد 15 د</button>
+                <button type="button" class="quick-chip" data-offset-min="30">بعد 30 د</button>
+              </div>
+            </div>
+
+            <p id="customTaskStatus" class="custom-task-status">
+              أدخلي نص المهمة واختاري الوقت ثم فعّلي التذكير.
+            </p>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- ملاحظات التشغيل الصحيح في أسفل الصفحة -->
+    <section class="card notes-footer-card" aria-labelledby="notesHeading">
+      <div class="section-title-wrap">
+        <span class="section-icon section-icon-amber" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="16" x2="12" y2="12"/>
+            <line x1="12" y1="8" x2="12.01" y2="8"/>
+          </svg>
+        </span>
+        <div>
+          <h2 id="notesHeading">لكي يعمل التنبيه بشكل صحيح على الجوال</h2>
+          <p class="section-subtitle">إرشادات مهمة لضمان وصول التنبيهات في وقتها</p>
+        </div>
+      </div>
+
+      <ul class="notes-list">
+        <li>اضغطي «تفعيل الإشعارات والصوت» مرة واحدة ووافقي على إذن الإشعارات، أو استخدمي زر <strong>«إضافة لتقويم الجوال (بدون نت)»</strong> لضمان تنبيه رسمي يعمل حتى عند انقطاع الشبكة في الفصل.</li>
+        <li>على الآيفون: إشعارات المتصفح في الخلفية تتطلب فتح الرابط في Safari ثم اختيار <strong>«إضافة إلى الشاشة الرئيسية»</strong> (iOS 16.4 أو أحدث) وفتحه من الأيقونة.</li>
+        <li>يمكنكِ الآن تحديد أيام كل حصة (الأحد إلى الخميس) من الأزرار الصغيرة تحت كل حصة حتى لا يرن المنبّه في حصص الفراغ أو الانتظار.</li>
+        <li>التذكير التأكيدي يرسل تنبيهاً لطيفاً ثانياً بعد 10 دقائق إذا انشغلتِ بداية الحصة ولم تضغطي «تم التحضير».</li>
+        <li>التطبيق يدعم الآن العمل دون اتصال بالإنترنت (Offline) بعد أول زيارة، ويمكنكِ تفعيل «إبقاء الشاشة مضاءة» إذا وضعتِ الجوال أمامكِ على المكتب.</li>
+      </ul>
+    </section>
+
+    <footer class="app-footer">
+      <span>منبّه المعلمة — حفظ تلقائي للإعدادات على جهازكِ • يعمل دون تسجيل دخول ويدعم العمل دون إنترنت</span>
+    </footer>
+  </div>
+
+  <!-- نافذة التنبيه المنبثقة عند حلول موعد الحصة -->
+  <div id="alertModalOverlay" class="alert-modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modalAlertMessage">
+    <div class="alert-modal">
+      <div class="alert-bell-pulse alert-modal-bell" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          <path d="M2 8c0-2.2.7-4.3 2-6"/>
+          <path d="M22 8a10 10 0 0 0-2-6"/>
+        </svg>
+      </div>
+      <span id="modalAlertTag" class="alert-tag">موعد تحضير الطالبات</span>
+      <h2 id="modalAlertMessage" class="alert-modal-title">حان وقت تحضير الطالبات للحصة الأولى</h2>
+      <p id="modalAlertSubtext" class="alert-modal-subtext">موعد الحصة: 7:05 صباحاً</p>
+      <div class="modal-actions-stack">
+        <a
+          id="modalMadrasatiLink"
+          href="https://schools.madrasati.sa/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-primary btn-modal-dismiss"
+        >
+          فتح منصة مدرستي للتحضير الآن
+        </a>
+        <button type="button" id="closeModalBtn" class="btn btn-dismiss btn-modal-dismiss">
+          تم التحضير — إيقاف صوت التنبيه
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

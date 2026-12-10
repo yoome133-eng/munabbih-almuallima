@@ -1,0 +1,14 @@
+{
+  "name": "munabbih-almuallima",
+  "version": "1.0.0",
+  "private": true,
+  "description": "منبّه المعلمة — تذكير بموعد تحضير الطالبات على المنصة الدراسية مع دعم إشعارات الخلفية Web Push",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.13",
+    "web-push": "^3.6.7"
+  }
+}
