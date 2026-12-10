@@ -367,7 +367,38 @@
     ];
 
     let addedCount = 0;
-    const stamp = formatIcsLocalDateTime(new Date()) + "Z";
+    const now = new Date();
+    const stamp = formatIcsLocalDateTime(now) + "Z";
+
+    // تضمين المهمة الخاصة أيضاً في تقويم الجوال إذا كانت مفعّلة
+    if (state.customTask?.enabled && isValidTimeString(state.customTask.time)) {
+      const { hours, minutes } = parseTimeParts(state.customTask.time);
+      const taskStart = new Date(now);
+      taskStart.setHours(hours, minutes, 0, 0);
+      if (taskStart.getTime() <= now.getTime()) {
+        taskStart.setDate(taskStart.getDate() + 1);
+      }
+      const taskEnd = new Date(taskStart.getTime() + 10 * 60000);
+      const taskTitle = (state.customTask.title || "").trim() || "مهمة خاصة";
+      const taskUid = `munabbih-custom-${formatIcsLocalDateTime(taskStart)}@zainab-school`;
+
+      lines.push(
+        "BEGIN:VEVENT",
+        `UID:${taskUid}`,
+        `DTSTAMP:${stamp}`,
+        `DTSTART:${formatIcsLocalDateTime(taskStart)}`,
+        `DTEND:${formatIcsLocalDateTime(taskEnd)}`,
+        `SUMMARY:تذكير مهمة — ${taskTitle}`,
+        `DESCRIPTION:تذكير من منبّه المعلمة: ${taskTitle}`,
+        "BEGIN:VALARM",
+        "ACTION:DISPLAY",
+        `DESCRIPTION:تذكير بالمهمة الخاصة: ${taskTitle}`,
+        "TRIGGER:PT0M",
+        "END:VALARM",
+        "END:VEVENT"
+      );
+      addedCount += 1;
+    }
 
     for (const period of activePeriods) {
       const activeDayCodes = WORK_DAYS.filter((d) => isPeriodActiveOnDay(period, d.dayIndex)).map(

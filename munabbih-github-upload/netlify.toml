@@ -5,13 +5,6 @@
 [functions]
   node_bundler = "esbuild"
 
-# إعادة توجيه روابط الـ API إلى دوال نتفلاي السحابية تلقائياً
-[[redirects]]
-  from = "/api/*"
-  to = "/.netlify/functions/api/:splat"
-  status = 200
-  force = true
-
 # عدم تخزين ملف عامل الخدمة sw.js لضمان وصول التحديثات فوراً لجوالات المعلمات
 [[headers]]
   for = "/sw.js"
